@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NairaVault - Digital Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0052CC;
+            --primary-dark: #003DA6;
+            --accent: #00D084;
+            --danger: #E63946;
+            --warning: #FFB703;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-brand {
+            padding: 0 24px 32px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .sidebar-brand h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            margin: 0;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .sidebar-link:hover {
+            background: var(--bg-secondary);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active {
+            background: rgba(0, 82, 204, 0.1);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+            padding-left: 21px;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            margin-bottom: 32px;
+        }
+
+        .header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: rgba(0, 82, 204, 0.2);
+        }
+
+        .account-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .account-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .account-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .account-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .account-number {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        .balance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .balance-section {
+            flex: 1;
+        }
+
+        .balance-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .balance-currency {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .crypto-balance {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .crypto-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            border-color: var(--primary);
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #00b868;
+            transform: translateY(-2px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .action-button {
+            flex: 1;
+            min-width: 140px;
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .action-button:hover {
+            background: var(--bg-primary);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .action-icon {
+            font-size: 24px;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .transaction-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .transaction-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .transaction-amount {
+            text-align: right;
+        }
+
+        .amount {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .amount.positive {
+            color: var(--accent);
+        }
+
+        .amount.negative {
+            color: var(--text-primary);
+        }
+
+        .amount-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-success {
+            background: rgba(0, 208, 132, 0.1);
+            color: var(--accent);
+        }
+
+        .status-pending {
+            background: rgba(255, 183, 3, 0.1);
+            color: var(--warning);
+        }
+
+        .status-failed {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--danger);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .tab-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .receipt {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .receipt-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .receipt-row-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .receipt-row-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .receipt-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+        }
+
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-top: 16px;
+            border-top: 2px solid var(--primary);
+        }
+
+        .receipt-total-label {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .receipt-total-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-crypto {
+            background: rgba(0, 82, 204, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-naira {
+            background: rgba(0, 208, 132, 0.1);
+            color: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .rate-display {
+            background: var(--bg-secondary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rate-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .rate-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+
+            .header h2 {
+                font-size: 24px;
+            }
+
+            .balance-amount {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h1>NairaVault</h1>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link active" data-page="dashboard">
+                        <span class="icon">💼</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-page="send-naira">
+                        <span class="icon">📤</span>
+                        <span>Send Naira</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-page="send-crypto">
+                        <span class="icon">🪙</span>
+                        <span>Send Crypto</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-page="receive">
+                        <span class="icon">📥</span>
+                        <span>Receive</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-page="transactions">
+                        <span class="icon">📊</span>
+                        <span>Transactions</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-page="cards">
+                        <span class="icon">💳</span>
+                        <span>Cards</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" data-page="settings">
+                        <span class="icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <div class="header">
+                    <h2>Dashboard</h2>
+                    <p>Welcome back! Here's your account overview.</p>
+                </div>
+
+                <!-- Account Card -->
+                <div class="card account-card" style="margin-bottom: 32px;">
+                    <div class="account-card-content">
+                        <div class="account-label">Primary Account</div>
+                        <div class="account-number">0123 4567 8901</div>
+                        <div class="balance-row">
+                            <div class="balance-section">
+                                <div class="balance-label">Available Balance</div>
+                                <div class="balance-amount">₦2,450,500</div>
+                                <div class="balance-currency">Nigerian Naira</div>
+                            </div>
+                            <div class="balance-section">
+                                <div class="balance-label">Monthly Spending</div>
+                                <div class="balance-amount">₦856,200</div>
+                                <div class="balance-currency">25% of limit</div>
+                            </div>
+                        </div>
+                        <div class="crypto-balance">
+                            <div class="crypto-item">
+                                <div style="opacity: 0.8; font-size: 11px;">Bitcoin</div>
+                                <div style="font-weight: 600;">0.215 BTC</div>
+                            </div>
+                            <div class="crypto-item">
+                                <div style="opacity: 0.8; font-size: 11px;">Ethereum</div>
+                                <div style="font-weight: 600;">3.45 ETH</div>
+                            </div>
+                            <div class="crypto-item">
+                                <div style="opacity: 0.8; font-size: 11px;">USDT</div>
+                                <div style="font-weight: 600;">5,200 USDT</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid-2">
+                    <button class="action-button" onclick="openModal('send-naira-modal')">
+                        <div class="action-icon">📤</div>
+                        <div>Send Naira</div>
+                    </button>
+                    <button class="action-button" onclick="openModal('send-crypto-modal')">
+                        <div class="action-icon">🪙</div>
+                        <div>Send Crypto</div>
+                    </button>
+                    <button class="action-button" onclick="openModal('receive-modal')">
+                        <div class="action-icon">📥</div>
+                        <div>Receive Funds</div>
+                    </button>
+                    <button class="action-button" onclick="openModal('exchange-modal')">
+                        <div class="action-icon">💱</div>
+                        <div>Convert Currency</div>
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid-3" style="margin-bottom: 32px;">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Portfolio</div>
+                        <div class="stat-value">₦5,680,750</div>
+                        <div class="stat-change">↑ 12.5% this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Crypto Holdings</div>
+                        <div class="stat-value">₦2,145,600</div>
+                        <div class="stat-change">Bitcoin, Ethereum, USDT</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Next Transfer</div>
+                        <div class="stat-value">₦50,000</div>
+                        <div class="stat-change">Scheduled for 15 Mar</div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary);">Recent Activity</h3>
+                        <a href="#" class="sidebar-link" data-page="transactions" style="padding: 0; color: var(--primary); font-size: 14px;">View All →</a>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar">💸</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Sent to Chioma</div>
+                                <div class="transaction-meta">Today at 2:30 PM • Naira</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-₦25,000</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar" style="background: linear-gradient(135deg, #FFB703 0%, #FF9500 100%);">₿</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Bitcoin Received</div>
+                                <div class="transaction-meta">Yesterday at 11:45 AM • Crypto</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount positive">+0.05 BTC</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar" style="background: linear-gradient(135deg, #00D084 0%, #00B868 100%);">✓</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">USDT Conversion</div>
+                                <div class="transaction-meta">Mar 5 at 4:15 PM • Crypto Exchange</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-2,500 USDT</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar">💳</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Debit Card Payment</div>
+                                <div class="transaction-meta">Mar 3 at 7:20 PM • Card</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-₦12,500</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-pending">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send Naira Page -->
+            <div class="page" id="send-naira">
+                <div class="header">
+                    <h2>Send Naira</h2>
+                    <p>Transfer funds to bank accounts, wallets, or phone numbers</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Send to Bank Account</h3>
+                        <form onsubmit="handleNairaTransfer(event)">
+                            <div class="form-group">
+                                <label class="form-label">Recipient Bank</label>
+                                <select class="form-select" required>
+                                    <option value="">Select a bank</option>
+                                    <option value="gtb">Guaranty Trust Bank</option>
+                                    <option value="access">Access Bank</option>
+                                    <option value="firstbank">First Bank</option>
+                                    <option value="zenith">Zenith Bank</option>
+                                    <option value="uba">United Bank for Africa</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Account Number</label>
+                                <input type="text" class="form-input" placeholder="0123456789" required>
+                                <div class="form-hint">10-digit account number</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Recipient Name</label>
+                                <input type="text" class="form-input" placeholder="John Doe" readonly>
+                                <div class="form-hint">Auto-verified from bank</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Amount (₦)</label>
+                                <input type="number" class="form-input" placeholder="0" required>
+                                <div class="form-hint">Balance: ₦2,450,500</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Description (Optional)</label>
+                                <input type="text" class="form-input" placeholder="Payment for...">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <span>Send Now</span>
+                                <span>→</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Quick Contacts</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <button class="action-button" style="background: var(--bg-secondary); border: 1px solid var(--border);">
+                                <div style="font-size: 20px;">👨‍💼</div>
+                                <div style="font-size: 12px;">Chioma Okoro</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">0123456789</div>
+                            </button>
+                            <button class="action-button" style="background: var(--bg-secondary); border: 1px solid var(--border);">
+                                <div style="font-size: 20px;">👩‍💻</div>
+                                <div style="font-size: 12px;">Amara Okonkwo</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">9876543210</div>
+                            </button>
+                            <button class="action-button" style="background: var(--bg-secondary); border: 1px solid var(--border);">
+                                <div style="font-size: 20px;">👨‍🎓</div>
+                                <div style="font-size: 12px;">Tunde Adeyemi</div>
+                                <div style="font-size: 11px; color: var(--text-secondary);">5555555555</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send Crypto Page -->
+            <div class="page" id="send-crypto">
+                <div class="header">
+                    <h2>Send Cryptocurrency</h2>
+                    <p>Transfer digital assets to any crypto wallet worldwide</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Send Crypto</h3>
+                        <form onsubmit="handleCryptoTransfer(event)">
+                            <div class="form-group">
+                                <label class="form-label">Select Cryptocurrency</label>
+                                <select class="form-select" required>
+                                    <option value="">Choose coin</option>
+                                    <option value="btc">Bitcoin (BTC) - 0.215 available</option>
+                                    <option value="eth">Ethereum (ETH) - 3.45 available</option>
+                                    <option value="usdt">Tether (USDT) - 5,200 available</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Recipient Address</label>
+                                <input type="text" class="form-input" placeholder="0x742d35Cc6634C0532925a3b844Bc9e7595f... or 1A1z7agoat..." required>
+                                <div class="form-hint">Ensure address is correct (transfers are irreversible)</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-input" placeholder="0" step="0.00000001" required>
+                                <div class="form-hint">Enter amount in cryptocurrency units</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Network</label>
+                                <select class="form-select" required>
+                                    <option value="">Select network</option>
+                                    <option value="mainnet">Bitcoin Mainnet</option>
+                                    <option value="ethereum">Ethereum Mainnet</option>
+                                    <option value="polygon">Polygon (MATIC)</option>
+                                </select>
+                            </div>
+
+                            <div class="rate-display">
+                                <span class="rate-label">Network Fee</span>
+                                <span class="rate-value">~0.0005 BTC ($25)</span>
+                            </div>
+
+                            <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 12px;">
+                                <span>Confirm Transfer</span>
+                                <span>→</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Crypto Holdings</h3>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div style="padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div style="font-weight: 600;">Bitcoin (BTC)</div>
+                                    <span class="badge badge-crypto">Main</span>
+                                </div>
+                                <div style="font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">0.215 BTC</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">≈ ₦2,145,600 NGN</div>
+                            </div>
+
+                            <div style="padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div style="font-weight: 600;">Ethereum (ETH)</div>
+                                    <span class="badge badge-crypto">Main</span>
+                                </div>
+                                <div style="font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">3.45 ETH</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">≈ ₦456,200 NGN</div>
+                            </div>
+
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div style="font-weight: 600;">Tether (USDT)</div>
+                                    <span class="badge badge-crypto">Stablecoin</span>
+                                </div>
+                                <div style="font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">5,200 USDT</div>
+                                <div style="font-size: 13px; color: var(--text-secondary);">≈ ₦2,550,000 NGN</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receive Page -->
+            <div class="page" id="receive">
+                <div class="header">
+                    <h2>Receive Funds</h2>
+                    <p>Share your receiving information with others</p>
+                </div>
+
+                <div class="tab-group">
+                    <button class="tab-btn active" onclick="switchTab(event, 'naira-receive')">📤 Naira</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'crypto-receive')">🪙 Crypto</button>
+                </div>
+
+                <!-- Naira Receive -->
+                <div class="tab-content active" id="naira-receive">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Your Bank Details</h3>
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <div style="font-size: 13px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Account Number</div>
+                                    <button class="btn btn-secondary" onclick="copyToClipboard('0123456789')" style="padding: 6px 12px; font-size: 12px;">Copy</button>
+                                </div>
+                                <div style="font-size: 18px; font-weight: 700; font-family: 'Courier New', monospace; letter-spacing: 2px;">0123456789</div>
+                            </div>
+
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                                <div style="font-size: 13px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Bank Name</div>
+                                <div style="font-size: 16px; font-weight: 700;">Guaranty Trust Bank (GTB)</div>
+                                <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">NUBAN-Enabled</div>
+                            </div>
+
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px;">
+                                <div style="font-size: 13px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Account Name</div>
+                                <div style="font-size: 16px; font-weight: 700;">Precious Okafor</div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Share Information</h3>
+                            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                                <button class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                                    <span>📋</span>
+                                    <span>Share as Text</span>
+                                </button>
+                                <button class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                                    <span>📧</span>
+                                    <span>Email Details</span>
+                                </button>
+                                <button class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                                    <span>💬</span>
+                                    <span>WhatsApp</span>
+                                </button>
+                            </div>
+
+                            <div style="background: rgba(0, 82, 204, 0.05); border: 1px solid rgba(0, 82, 204, 0.2); padding: 16px; border-radius: 8px;">
+                                <div style="font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 8px;">ℹ️ Quick Tip</div>
+                                <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">Share only your account number and bank name. Never share your PIN or OTP.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crypto Receive -->
+                <div class="tab-content" id="crypto-receive">
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Crypto Addresses</h3>
+                            
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="font-weight: 600;">Bitcoin (BTC)</div>
+                                    <button class="btn btn-secondary" onclick="copyToClipboard('1A1z7agoat3FYyDEPu16ze4Z4xJ...')" style="padding: 4px 8px; font-size: 11px;">Copy</button>
+                                </div>
+                                <div style="font-size: 11px; font-family: 'Courier New', monospace; word-break: break-all; line-height: 1.4; color: var(--text-secondary);">1A1z7agoat3FYyDEPu16ze4Z4xJXXQAcfr</div>
+                            </div>
+
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="font-weight: 600;">Ethereum (ETH)</div>
+                                    <button class="btn btn-secondary" onclick="copyToClipboard('0x742d35Cc6634C0532925a...')" style="padding: 4px 8px; font-size: 11px;">Copy</button>
+                                </div>
+                                <div style="font-size: 11px; font-family: 'Courier New', monospace; word-break: break-all; line-height: 1.4; color: var(--text-secondary);">0x742d35Cc6634C0532925a3b844Bc9e7595f</div>
+                            </div>
+
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="font-weight: 600;">Tether USDT (ERC-20)</div>
+                                    <button class="btn btn-secondary" onclick="copyToClipboard('0x742d35Cc6634C0532925a...')" style="padding: 4px 8px; font-size: 11px;">Copy</button>
+                                </div>
+                                <div style="font-size: 11px; font-family: 'Courier New', monospace; word-break: break-all; line-height: 1.4; color: var(--text-secondary);">0x742d35Cc6634C0532925a3b844Bc9e7595f</div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">QR Codes</h3>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 20px;">
+                                <div style="background: var(--bg-secondary); padding: 16px; border-radius: 12px; text-align: center;">
+                                    <div style="width: 150px; height: 150px; background: white; border-radius: 8px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-secondary);">QR: Bitcoin</div>
+                                    <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">Bitcoin</div>
+                                    <div style="font-size: 11px; color: var(--text-secondary);">Scan for BTC address</div>
+                                </div>
+
+                                <div style="background: var(--bg-secondary); padding: 16px; border-radius: 12px; text-align: center;">
+                                    <div style="width: 150px; height: 150px; background: white; border-radius: 8px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-secondary);">QR: Ethereum</div>
+                                    <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">Ethereum</div>
+                                    <div style="font-size: 11px; color: var(--text-secondary);">Scan for ETH address</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Page -->
+            <div class="page" id="transactions">
+                <div class="header">
+                    <h2>Transaction History</h2>
+                    <p>View all your banking and crypto transactions</p>
+                </div>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <select class="form-select" style="flex: 1; min-width: 200px;">
+                            <option>All Transactions</option>
+                            <option>Naira Transfers</option>
+                            <option>Crypto Transfers</option>
+                            <option>Received</option>
+                        </select>
+                        <select class="form-select" style="flex: 1; min-width: 200px;">
+                            <option>All Time</option>
+                            <option>This Month</option>
+                            <option>Last 7 Days</option>
+                            <option>Last 24 Hours</option>
+                        </select>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar">💸</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Sent to Chioma</div>
+                                <div class="transaction-meta">Today at 2:30 PM • Bank Transfer</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-₦25,000</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar" style="background: linear-gradient(135deg, #FFB703 0%, #FF9500 100%);">₿</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Bitcoin Received</div>
+                                <div class="transaction-meta">Yesterday at 11:45 AM • Crypto Transfer</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount positive">+0.05 BTC</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar" style="background: linear-gradient(135deg, #00D084 0%, #00B868 100%);">✓</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">USDT to Naira Conversion</div>
+                                <div class="transaction-meta">Mar 5 at 4:15 PM • Crypto Exchange</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-2,500 USDT</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar">💳</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Debit Card Payment</div>
+                                <div class="transaction-meta">Mar 3 at 7:20 PM • Card Transaction</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-₦12,500</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-pending">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar" style="background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);">📱</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Airtime Purchase</div>
+                                <div class="transaction-meta">Mar 2 at 1:10 PM • Mobile Service</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount negative">-₦5,000</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-avatar" style="background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);">💰</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Salary Received</div>
+                                <div class="transaction-meta">Feb 28 at 9:00 AM • Bank Transfer</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount positive">+₦500,000</div>
+                            <div class="amount-meta">
+                                <span class="status-badge status-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards Page -->
+            <div class="page" id="cards">
+                <div class="header">
+                    <h2>My Cards</h2>
+                    <p>Manage your virtual and physical debit cards</p>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 32px;">
+                    <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: 16px; padding: 28px; color: white; box-shadow: var(--shadow-lg);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px;">
+                            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8;">Primary Card</div>
+                            <div style="font-size: 20px;">💳</div>
+                        </div>
+                        <div style="margin-bottom: 24px;">
+                            <div style="font-size: 11px; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase;">Card Number</div>
+                            <div style="font-size: 20px; font-weight: 600; font-family: 'Courier New', monospace; letter-spacing: 2px;">4532 •••• •••• 8901</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                            <div>
+                                <div style="font-size: 9px; opacity: 0.8; text-transform: uppercase;">Card Holder</div>
+                                <div style="font-size: 13px; font-weight: 600;">Precious Okafor</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 9px; opacity: 0.8; text-transform: uppercase;">Expires</div>
+                                <div style="font-size: 13px; font-weight: 600;">12/28</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 16px;">Card Details</h3>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div>
+                                <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Status</div>
+                                <span class="status-badge status-success">Active</span>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Card Type</div>
+                                <div style="font-size: 14px; font-weight: 600;">Naira Debit Card (Visa)</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Monthly Limit</div>
+                                <div style="font-size: 14px; font-weight: 600;">₦3,420,000 / ₦5,000,000</div>
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button class="btn btn-secondary" style="flex: 1;">Block Card</button>
+                                <button class="btn btn-secondary" style="flex: 1;">Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Add New Card</h3>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <span style="font-size: 20px;">+</span>
+                        <span>Request Virtual Card</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings">
+                <div class="header">
+                    <h2>Settings</h2>
+                    <p>Manage your account preferences and security</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Profile Information</h3>
+                        <form>
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-input" value="Precious Okafor">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-input" value="precious.okafor@gmail.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-input" value="+234 812 345 6789">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" class="form-input" value="1990-05-15">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Security Settings</h3>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 4px;">Two-Factor Authentication</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Add extra security to your account</div>
+                                </div>
+                                <span class="status-badge status-success">Enabled</span>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 4px;">Biometric Login</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Use fingerprint or face recognition</div>
+                                </div>
+                                <button class="btn btn-secondary" style="padding: 6px 16px; font-size: 12px;">Enable</button>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 4px;">Change Password</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Update your account password</div>
+                                </div>
+                                <button class="btn btn-secondary" style="padding: 6px 16px; font-size: 12px;">Change</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Notification Preferences</h3>
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="checkbox" id="notif-transactions" checked>
+                            <label for="notif-transactions" style="cursor: pointer; flex: 1;">
+                                <div style="font-weight: 600;">Transaction Notifications</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Get alerts for all transfers</div>
+                            </label>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="checkbox" id="notif-security" checked>
+                            <label for="notif-security" style="cursor: pointer; flex: 1;">
+                                <div style="font-weight: 600;">Security Alerts</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Login attempts and changes</div>
+                            </label>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="checkbox" id="notif-crypto" checked>
+                            <label for="notif-crypto" style="cursor: pointer; flex: 1;">
+                                <div style="font-weight: 600;">Crypto Price Alerts</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Price movements and updates</div>
+                            </label>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="checkbox" id="notif-promotions">
+                            <label for="notif-promotions" style="cursor: pointer; flex: 1;">
+                                <div style="font-weight: 600;">Promotional Offers</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Exclusive deals and campaigns</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Send Naira Modal -->
+    <div class="modal" id="send-naira-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Send Naira</h3>
+                <button class="modal-close" onclick="closeModal('send-naira-modal')">✕</button>
+            </div>
+            <form onsubmit="handleQuickNairaTransfer(event)">
+                <div class="form-group">
+                    <label class="form-label">Recipient Bank</label>
+                    <select class="form-select" required>
+                        <option value="">Select a bank</option>
+                        <option value="gtb">Guaranty Trust Bank</option>
+                        <option value="access">Access Bank</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Number</label>
+                    <input type="text" class="form-input" placeholder="0123456789" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount (₦)</label>
+                    <input type="number" class="form-input" placeholder="0" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Send Crypto Modal -->
+    <div class="modal" id="send-crypto-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Send Crypto</h3>
+                <button class="modal-close" onclick="closeModal('send-crypto-modal')">✕</button>
+            </div>
+            <form onsubmit="handleQuickCryptoTransfer(event)">
+                <div class="form-group">
+                    <label class="form-label">Select Cryptocurrency</label>
+                    <select class="form-select" required>
+                        <option value="">Choose coin</option>
+                        <option value="btc">Bitcoin (BTC)</option>
+                        <option value="eth">Ethereum (ETH)</option>
+                        <option value="usdt">Tether (USDT)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Recipient Address</label>
+                    <input type="text" class="form-input" placeholder="Wallet address" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" placeholder="0" step="0.00000001" required>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">Confirm Transfer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receive Modal -->
+    <div class="modal" id="receive-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Receive Funds</h3>
+                <button class="modal-close" onclick="closeModal('receive-modal')">✕</button>
+            </div>
+            <div class="tab-group">
+                <button class="tab-btn active" onclick="switchModalTab(event, 'modal-naira')">Naira</button>
+                <button class="tab-btn" onclick="switchModalTab(event, 'modal-crypto')">Crypto</button>
+            </div>
+            <div class="tab-content active" id="modal-naira">
+                <div style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Account Number</div>
+                    <div style="font-size: 16px; font-weight: 700; font-family: 'Courier New', monospace;">0123456789</div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="copyToClipboard('0123456789')">Copy Account Number</button>
+            </div>
+            <div class="tab-content" id="modal-crypto">
+                <div style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Bitcoin Address</div>
+                    <div style="font-size: 13px; font-weight: 700; font-family: 'Courier New', monospace; word-break: break-all;">1A1z7agoat3FYyDEPu16ze4Z4xJXXQAcfr</div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="copyToClipboard('1A1z7agoat3FYyDEPu16ze4Z4xJXXQAcfr')">Copy Bitcoin Address</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exchange Modal -->
+    <div class="modal" id="exchange-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Convert Currency</h3>
+                <button class="modal-close" onclick="closeModal('exchange-modal')">✕</button>
+            </div>
+            <form onsubmit="handleExchange(event)">
+                <div class="form-group">
+                    <label class="form-label">From</label>
+                    <select class="form-select" required>
+                        <option value="naira">Nigerian Naira (₦)</option>
+                        <option value="btc">Bitcoin (BTC)</option>
+                        <option value="eth">Ethereum (ETH)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">To</label>
+                    <select class="form-select" required>
+                        <option value="btc">Bitcoin (BTC)</option>
+                        <option value="eth">Ethereum (ETH)</option>
+                        <option value="usdt">Tether (USDT)</option>
+                        <option value="naira">Nigerian Naira (₦)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" placeholder="0" step="0.01" required>
+                </div>
+                <div class="rate-display">
+                    <span class="rate-label">Estimated Rate</span>
+                    <span class="rate-value">1 BTC = ₦9,945,850</span>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 12px;">Exchange</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // Page Navigation
+        document.querySelectorAll('[data-page]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = e.currentTarget.dataset.page;
+                navigateTo(pageId);
+            });
+        });
+
+        function navigateTo(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show target page
+            document.getElementById(pageId).classList.add('active');
+
+            // Update active sidebar link
+            document.querySelectorAll('[data-page]').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+        }
+
+        // Tab Switching
+        function switchTab(e, tabId) {
+            e.preventDefault();
+            const parent = e.target.closest('.tab-group').nextElementSibling;
+            
+            parent.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+
+            e.target.parentElement.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            e.target.classList.add('active');
+        }
+
+        function switchModalTab(e, tabId) {
+            e.preventDefault();
+            const parent = e.target.closest('.modal-content');
+            
+            parent.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            parent.querySelector(`#${tabId}`).classList.add('active');
+
+            parent.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            e.target.classList.add('active');
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        // Form Handlers
+        function handleNairaTransfer(e) {
+            e.preventDefault();
+            closeModal('send-naira-modal');
+            showReceipt('Naira', '25,000', 'Chioma Okoro');
+        }
+
+        function handleQuickNairaTransfer(e) {
+            e.preventDefault();
+            closeModal('send-naira-modal');
+            alert('✓ Transfer initiated. You will receive a confirmation shortly.');
+        }
+
+        function handleCryptoTransfer(e) {
+            e.preventDefault();
+            alert('✓ Crypto transfer initiated. Please confirm the transaction on your device.');
+        }
+
+        function handleQuickCryptoTransfer(e) {
+            e.preventDefault();
+            closeModal('send-crypto-modal');
+            alert('✓ Crypto transfer initiated. Please confirm the transaction.');
+        }
+
+        function handleExchange(e) {
+            e.preventDefault();
+            closeModal('exchange-modal');
+            alert('✓ Exchange completed successfully!');
+        }
+
+        function showReceipt(type, amount, recipient) {
+            alert(`✓ ${type} transfer of ${amount} to ${recipient} completed successfully!`);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('NairaVault Banking App Loaded');
+        });
+    </script>
+</body>
+</html>
